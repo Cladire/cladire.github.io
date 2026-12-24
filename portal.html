@@ -49,12 +49,26 @@
   }
   .openlink:active{background:rgba(197,160,89,.18)}
   .frame{
+    position:relative;
     height:calc(100vh - var(--bar));
     height:calc(100dvh - var(--bar));
     overflow:auto;
     -webkit-overflow-scrolling:touch;
   }
   iframe{display:block;width:100%;height:100%;border:0;background:#f6f8f6}
+  .portal-loader{
+    position:absolute;inset:0;z-index:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    padding:24px;background:var(--bg-dark);text-align:center;
+  }
+  .portal-loader[hidden]{display:none}
+  .loader-mark{font-family:'Montserrat',sans-serif;font-weight:900;font-size:20px;letter-spacing:.5px;color:var(--gold)}
+  .loader-text{font-size:14px;font-weight:600;color:var(--text-main)}
+  .loader-link{
+    display:inline-flex;align-items:center;justify-content:center;margin-top:4px;padding:6px 10px;
+    border:1px solid var(--border);border-radius:999px;background:rgba(197,160,89,.08);
+    color:var(--gold);font-size:11.5px;font-weight:600;text-decoration:none;
+  }
   @media (max-width:360px){
     .brand b{font-size:15px}
     .brand small{display:none}
@@ -73,11 +87,17 @@
   </div>
 
   <div class="frame">
+    <div class="portal-loader" id="portal-loader" role="status" aria-live="polite">
+      <span class="loader-mark" aria-hidden="true">Clàdire</span>
+      <span class="loader-text">بيتم تحميل بوابة العملاء...</span>
+      <a class="loader-link" href="https://cladire-portal.netlify.app/" target="_blank" rel="noopener">لو الصفحة ما فتحتش، افتحها في تاب جديد ↗</a>
+    </div>
     <iframe id="portal"
             src="https://cladire-portal.netlify.app/"
             title="بوابة حسابات كلادير"
             allow="camera; clipboard-write; fullscreen"
-            referrerpolicy="no-referrer-when-downgrade"></iframe>
+            referrerpolicy="no-referrer-when-downgrade"
+            onload="document.getElementById('portal-loader').hidden = true"></iframe>
   </div>
 
 </body>
