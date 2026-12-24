@@ -2,12 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=5232a1a7-8a1c-4dee-912e-72d0f4004493
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=5232a1a7-8a1c-4dee-912e-72d0f4004493
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -89,6 +83,18 @@ input[type=text],input[type=password],input[type=number],input[type=date]{width:
 .mtile .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;background:#0f3d2e}
 .mtile .tag{position:absolute;inset-inline-start:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px}
 .hint{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 6px}
+.secrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px}
+.sectitle{font-size:12.5px;color:var(--muted);font-weight:600}
+.sbtn{border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;font-family:inherit}
+.payrow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin:0 12px 8px}
+.paytop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.payamt{font-size:16px;font-weight:800;color:var(--brand)}
+.paydate{font-size:12px;color:var(--muted)}
+.paynote{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.paythumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.pthumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#eef2ef;flex:0 0 56px;border:1px solid var(--line)}
+.weekcard{margin:0 12px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.wkhead{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
 .mbtn{display:block;width:calc(100% - 24px);margin:8px 12px 2px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--brand);font-weight:700;font-size:14px;font-family:inherit}
 .creds{background:#f4f7f5;border:1px dashed #c9d4cd;border-radius:12px;padding:12px;margin:6px 0 4px}
 .creds .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}
@@ -200,9 +206,19 @@ async function getMoney(c){
     return {payments:Number(m.payments||0),custody:Number(m.custody||0),asof:fmtDate(m.asof)};
   }catch(e){ return null; }
 }
+async function getPaymentsSum(c){
+  if(!c||!c.id) return null;
+  try{
+    const rows=await jget('/rest/v1/client_payments?select=amount&client_id=eq.'+c.id);
+    let t=0; (rows||[]).forEach(x=>t+=Number(x.amount||0));
+    return t;
+  }catch(e){ return null; }
+}
 async function moneyEl(c,spent){
   const m=await getMoney(c); if(!m) return null;
-  const bal=m.payments-Number(spent||0);
+  const paySum=await getPaymentsSum(c);
+  const payments=(paySum===null? m.payments : paySum);
+  const bal=payments-Number(spent||0);
   const owner=!!(P&&P.role==='owner');
   const label=bal<0?(owner?'الباقي ليك':'المتبقي عليك للشركة'):(bal>0?(owner?'الباقي عليك':'الباقي ليك'):'مفيش باقي');
   const balNote=owner
@@ -212,7 +228,7 @@ async function moneyEl(c,spent){
   const el=document.createElement('div'); el.className='money';
   el.innerHTML=`
     <div class="mline"><span class="ml">إجمالي المصروفات</span><span class="mv">${fmt(spent)}</span></div>
-    <div class="mline"><span class="ml">إجمالي المدفوعات (المستلم)</span><span class="mv">${fmt(m.payments)}</span></div>
+    <div class="mline"><span class="ml">إجمالي المدفوعات (المستلم)</span><span class="mv">${fmt(payments)}</span></div>
     <div class="mline sub"><span class="ml">العهدة</span><span class="mv">${fmt(m.custody)}</span></div>
     <div class="mnote">العهدة = التحويلات المسجلة لتمويل الخامات في شيت حساب العميل. مش مبلغ زيادة على المدفوعات اللي فوق.</div>
     <div class="mline bal"><span class="ml">${label}</span><span class="mv">${fmt(Math.abs(bal))}</span></div>
@@ -282,8 +298,12 @@ async function ownerClient(c){
   let sum=0; rows.forEach(x=>sum+=Number(x.amount||0));
   $('ct').textContent=fmt(sum);
   { const mb=await moneyEl(c,sum); if(mb) document.body.insertBefore(mb,list);
-    const eb=document.createElement('button'); eb.className='mbtn'; eb.textContent='تحديث المدفوعات والعهدة';
+    const eb=document.createElement('button'); eb.className='mbtn'; eb.textContent='تحديث العهدة';
     eb.onclick=()=>openMoneyEdit(c); document.body.insertBefore(eb,list); }
+  { const head=sectionHead('المدفوعات','أضف دفعة',()=>openAddPayment(c)); document.body.insertBefore(head,list);
+    const host=document.createElement('div'); host.id='payments'; document.body.insertBefore(host,list); renderPayments(c); }
+  { const head=sectionHead('متابعة الأعمال الأسبوعية','أضف أسبوع',()=>openAddWeek(c)); document.body.insertBefore(head,list);
+    const host=document.createElement('div'); host.id='weeks'; document.body.insertBefore(host,list); renderWeeks(c); }
   { const sec=document.createElement('div'); sec.className='sec'; sec.textContent='صور وفيديوهات الشغل'; document.body.insertBefore(sec,list);
     const host=document.createElement('div'); host.id='media'; document.body.insertBefore(host,list); renderMedia(c); }
   if(!rows.length){ list.innerHTML='<div class="empty">مفيش مصروفات على الحساب ده لسه.</div>'; }
@@ -486,13 +506,207 @@ function openMediaAdd(c){
 
 /* ---------- owner: payments + custody (stored in the database) ---------- */
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+/* ---------- owner: payments with their invoices ---------- */
+function sectionHead(title,btnText,onClick){
+  const wrap=document.createElement('div'); wrap.className='secrow';
+  const t=document.createElement('div'); t.className='sectitle'; t.textContent=title; wrap.appendChild(t);
+  if(btnText){ const b=document.createElement('button'); b.className='sbtn'; b.textContent=btnText; b.onclick=onClick; wrap.appendChild(b); }
+  return wrap;
+}
+async function signPaths(paths){
+  const out={}; const uniq=[]; (paths||[]).forEach(p=>{ if(p&&uniq.indexOf(p)<0) uniq.push(p); });
+  if(!uniq.length) return out;
+  try{
+    const r=await api('/storage/v1/object/sign/receipts',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({expiresIn:3600,paths:uniq})});
+    if(!r.ok) return out;
+    const j=await r.json();
+    (j||[]).forEach(x=>{
+      if(!x||!x.signedURL) return;
+      let key=String(x.path||''); if(key.indexOf('receipts/')===0) key=key.slice(9);
+      out[key]=BASE+'/storage/v1'+x.signedURL;
+    });
+  }catch(e){}
+  return out;
+}
+async function uploadFiles(files,prefix){
+  let done=0, failed=0, skipped=0;
+  for(let i=0;i<files.length;i++){
+    const f=files[i];
+    let blob=f, type=f.type||'', ext=(f.name.split('.').pop()||'').toLowerCase();
+    const isImg=/^image\//.test(type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name);
+    const isVid=isVideoName(f.name,type);
+    if(isImg){
+      const cb=await compressImage(f);
+      if(cb){ blob=cb; type='image/jpeg'; ext='jpg'; } else { ext=ext||'jpg'; }
+    } else if(isVid){
+      if(f.size>MEDIA_MAX_VIDEO){ skipped++; continue; }
+      if(!type) type='video/mp4';
+      if(!ext) ext='mp4';
+    } else { skipped++; continue; }
+    const name=prefix+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    try{
+      const up=await api('/storage/v1/object/'+MEDIA_BUCKET+'/'+name,{method:'POST',headers:{'Content-Type':type},body:blob});
+      if(up.ok) done++; else failed++;
+    }catch(e){ failed++; }
+  }
+  return {done:done,failed:failed,skipped:skipped};
+}
+async function renderPayments(c){
+  const host=document.getElementById('payments'); if(!host) return;
+  let rows=[];
+  try{ rows=await jget('/rest/v1/client_payments?select=id,amount,paid_on,note,photos&client_id=eq.'+c.id+'&order=paid_on.desc,created_at.desc'); }
+  catch(e){ rows=[]; }
+  host.innerHTML='';
+  if(!rows.length){ host.innerHTML='<div class="hint" style="padding:6px 16px">مفيش دفعات مسجلة لسه.</div>'; return; }
+  const paths=[]; rows.forEach(r=>(r.photos||[]).forEach(p=>paths.push(p)));
+  const urls=await signPaths(paths);
+  rows.forEach(r=>{
+    const d=document.createElement('div'); d.className='payrow';
+    const th=(r.photos||[]).map(p=>urls[p]?'<img class="pthumb" src="'+esc(urls[p])+'" alt="">':'').join('');
+    d.innerHTML='<div class="paytop"><span class="payamt">'+fmt(r.amount)+'</span><span class="paydate">'+fmtDate(r.paid_on)+'</span></div>'
+      +(r.note?'<div class="paynote">'+esc(r.note)+'</div>':'')
+      +(th?'<div class="paythumbs">'+th+'</div>':'');
+    const imgs=d.querySelectorAll('.pthumb');
+    imgs.forEach((img,i)=>{ img.onclick=()=>openMedia(urls[(r.photos||[])[i]],false); });
+    host.appendChild(d);
+  });
+}
+function openAddPayment(c){
+  const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
+  sheet.innerHTML=`<div class="card">
+    <h2>أضف دفعة</h2>
+    <label>المبلغ (ج.م)</label>
+    <input id="pAmt" type="number" inputmode="numeric" placeholder="0">
+    <label>التاريخ</label>
+    <input id="pDate" type="date">
+    <label>ملاحظة (اختياري)</label>
+    <input id="pNote" type="text" placeholder="مثال: دفعة تانية">
+    <label>صور الفاتورة (اختياري)</label>
+    <label class="pick" for="pFiles">📷 صوّر أو اختار الفاتورة</label>
+    <input id="pFiles" type="file" accept="image/*" multiple>
+    <div class="err" id="pErr"></div>
+    <div class="actions"><button class="cancel" id="pCancel">إلغاء</button><button class="save" id="pSave">سجّل</button></div>
+  </div>`;
+  document.body.appendChild(sheet);
+  sheet.querySelector('#pDate').value=todayISO();
+  const err=sheet.querySelector('#pErr');
+  sheet.querySelector('#pCancel').onclick=()=>sheet.remove();
+  sheet.querySelector('#pSave').onclick=async()=>{
+    const amt=parseInt(sheet.querySelector('#pAmt').value,10);
+    const dt=sheet.querySelector('#pDate').value||todayISO();
+    const note=sheet.querySelector('#pNote').value.trim();
+    const files=Array.from(sheet.querySelector('#pFiles').files||[]);
+    err.textContent='';
+    if(isNaN(amt)||amt<=0){ err.textContent='اكتب المبلغ'; return; }
+    const btn=sheet.querySelector('#pSave'); btn.disabled=true; btn.textContent='بيحفظ...';
+    const photos=[];
+    if(files.length){
+      err.style.color='#0f3d2e'; err.textContent='بيرفع '+files.length+' صورة…';
+      const prefix='pay/'+c.id+'/';
+      for(const f of files){
+        const cb=await compressImage(f);
+        if(!cb) continue;
+        const name=prefix+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+        try{
+          const up=await api('/storage/v1/object/'+MEDIA_BUCKET+'/'+name,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:cb});
+          if(up.ok) photos.push(name);
+        }catch(e){}
+      }
+      err.style.color='';
+    }
+    let ok=false;
+    try{
+      const r=await api('/rest/v1/client_payments',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+        body:JSON.stringify([{client_id:c.id,amount:amt,paid_on:dt,note:(note||null),photos:photos}])});
+      ok=r.ok;
+    }catch(e){ ok=false; }
+    btn.disabled=false; btn.textContent='سجّل';
+    if(!ok){ err.textContent='ماعرفتش أحفظ الدفعة. جرّب تاني.'; return; }
+    sheet.remove(); await ownerClient(c);
+  };
+}
+
+/* ---------- owner: weekly work progress ---------- */
+function addDaysISO(iso,days){
+  const p=String(iso).split('-');
+  const d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
+  d.setDate(d.getDate()+days);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function weekStartISO(){
+  const d=new Date();
+  const shift=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-shift);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+async function listPrefix(prefix){
+  try{
+    const r=await api('/storage/v1/object/list/'+MEDIA_BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prefix:prefix,limit:100,sortBy:{column:'name',order:'desc'}})});
+    if(!r.ok) return [];
+    const j=await r.json();
+    return (j||[]).filter(x=>x&&x.name&&x.id);
+  }catch(e){ return []; }
+}
+async function renderWeeks(c){
+  const host=document.getElementById('weeks'); if(!host) return;
+  let weeks=[];
+  try{ weeks=await jget('/rest/v1/client_weeks?select=id,week_start,week_end&client_id=eq.'+c.id+'&order=week_start.desc'); }
+  catch(e){ weeks=[]; }
+  host.innerHTML='';
+  if(!weeks.length){ host.innerHTML='<div class="hint" style="padding:6px 16px">مفيش أسابيع مرفوعة لسه. دوس «أضف أسبوع».</div>'; return; }
+  weeks.forEach(w=>{
+    const box=document.createElement('div'); box.className='weekcard';
+    const grid=document.createElement('div'); grid.className='mediagrid';
+    box.innerHTML='<div class="wkhead">'+fmtDate(w.week_start)+' — '+fmtDate(w.week_end)+'</div>';
+    box.appendChild(grid); host.appendChild(box);
+    renderWeekMedia(c,w,grid);
+  });
+}
+async function renderWeekMedia(c,w,grid){
+  const prefix='media/'+c.id+'/week/'+w.id+'/';
+  const items=await listPrefix(prefix);
+  if(!items.length){ grid.innerHTML='<div class="hint">مفيش صور في الأسبوع ده.</div>'; return; }
+  const urls=await signPaths(items.map(i=>prefix+i.name));
+  grid.innerHTML='';
+  items.forEach(it=>{
+    const u=urls[prefix+it.name];
+    const vid=isVideoName(it.name,(it.metadata&&it.metadata.mimetype)||'');
+    const t=document.createElement('div'); t.className='mtile';
+    if(u&&!vid){ t.innerHTML='<img loading="lazy" src="'+esc(u)+'" alt="">'; }
+    else { t.innerHTML='<div class="ph">'+(vid?'▶':'📷')+'</div>'+(vid?'<span class="tag">فيديو</span>':''); }
+    if(u) t.onclick=()=>openMedia(u,vid);
+    grid.appendChild(t);
+  });
+}
+function openAddWeek(c){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*,video/*'; inp.multiple=true; inp.style.display='none';
+  document.body.appendChild(inp);
+  inp.onchange=async()=>{
+    const files=Array.from(inp.files||[]);
+    if(!files.length){ inp.remove(); return; }
+    const ws=weekStartISO(), we=addDaysISO(ws,6);
+    let wid=null;
+    try{
+      const r=await api('/rest/v1/client_weeks',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},
+        body:JSON.stringify([{client_id:c.id,week_start:ws,week_end:we}])});
+      if(r.ok){ const j=await r.json(); wid=j&&j[0]&&j[0].id; }
+    }catch(e){}
+    if(!wid){ inp.remove(); alert('ماعرفتش أفتح أسبوع جديد. جرّب تاني.'); return; }
+    await uploadFiles(files,'media/'+c.id+'/week/'+wid+'/');
+    inp.remove();
+    await renderWeeks(c);
+  };
+  inp.click();
+}
+
 function openMoneyEdit(c){
   const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
   sheet.innerHTML=`<div class="card">
-    <h2>تحديث المدفوعات والعهدة</h2>
-    <p class="hint">الأرقام دي بتظهر في حساب المشروع — عندك وعند العميل. خدها من شيت المشروع.</p>
-    <label>إجمالي المدفوعات (المستلم)</label>
-    <input id="mPay" type="number" inputmode="numeric" placeholder="0">
+    <h2>تحديث العهدة</h2>
+    <p class="hint">العهدة بتظهر في حساب المشروع عندك وعند العميل. المدفوعات بقت بتتجمع من الدفعات المسجلة تحت.</p>
     <label>العهدة</label>
     <input id="mCus" type="number" inputmode="numeric" placeholder="0">
     <div class="err" id="mErr"></div>
@@ -500,20 +714,19 @@ function openMoneyEdit(c){
   </div>`;
   document.body.appendChild(sheet);
   const err=sheet.querySelector('#mErr');
-  getMoney(c).then(m=>{ if(!m) return; sheet.querySelector('#mPay').value=m.payments; sheet.querySelector('#mCus').value=m.custody; });
+  getMoney(c).then(m=>{ if(m) sheet.querySelector('#mCus').value=m.custody; });
   sheet.querySelector('#mCancel').onclick=()=>sheet.remove();
   sheet.querySelector('#mSave').onclick=async()=>{
-    const pay=parseInt(sheet.querySelector('#mPay').value,10);
     const cus=parseInt(sheet.querySelector('#mCus').value,10);
     err.textContent='';
-    if(isNaN(pay)||pay<0){ err.textContent='اكتب إجمالي المدفوعات'; return; }
     if(isNaN(cus)||cus<0){ err.textContent='اكتب العهدة'; return; }
     const btn=sheet.querySelector('#mSave'); btn.disabled=true; btn.textContent='بيحفظ...';
     let r;
     try{
+      const cur=await getMoney(c);
       r=await api('/rest/v1/client_money?on_conflict=client_id',{method:'POST',
         headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
-        body:JSON.stringify([{client_id:c.id,payments:pay,custody:cus,asof:todayISO(),updated_at:new Date().toISOString()}])});
+        body:JSON.stringify([{client_id:c.id,payments:(cur?cur.payments:0),custody:cus,asof:todayISO(),updated_at:new Date().toISOString()}])});
     }catch(e){ r={ok:false}; }
     btn.disabled=false; btn.textContent='حفظ';
     if(!r.ok){ err.textContent='ماعرفتش أحفظ. جرّب تاني.'; return; }
@@ -667,5 +880,3 @@ function openAdd(c){
 </script>
 </body>
 </html>
-<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="5232a1a7-8a1c-4dee-912e-72d0f4004493" data-app-host="app.netlify.com" data-account-tier="free"></script>
-<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="5232a1a7-8a1c-4dee-912e-72d0f4004493" data-app-host="app.netlify.com" data-account-tier="free"></script>
