@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=5232a1a7-8a1c-4dee-912e-72d0f4004493
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=5232a1a7-8a1c-4dee-912e-72d0f4004493
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f3d2e">
+<title>Clàdire — بوابة العملاء</title>
+<style>
+:root{--ink:#14201b;--muted:#6b7a72;--line:#e3e8e4;--brand:#0f3d2e;--brand2:#155741;--bg:#f6f8f6;--card:#fff;--danger:#a4262c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+body{padding-bottom:150px}
+.hide{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:14px 16px 16px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:15px;font-weight:600;opacity:.92}
+.brand{font-weight:800;letter-spacing:.5px;font-size:13px;opacity:.75}
+.total{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.total b{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.total span{font-size:14px;opacity:.85}
+.count{font-size:12px;opacity:.75;margin-top:2px}
+.linkbtn{background:rgba(255,255,255,.14);border:0;color:#fff;font:inherit;font-size:13px;padding:7px 12px;border-radius:10px}
+.list{padding:10px 12px}
+.row{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.row.tap{cursor:pointer}
+.row .txt{flex:1;min-width:0}
+.row .desc{font-size:15px;line-height:1.35;word-wrap:break-word}
+.row .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.row .amt{font-size:16px;font-weight:700;white-space:nowrap;color:var(--brand)}
+.row .chev{color:#b9c6bf;font-size:18px;align-self:center}
+.thumb{width:40px;height:40px;border-radius:10px;object-fit:cover;background:#eef2ef;flex:0 0 40px}
+.sec{padding:14px 16px 4px;font-size:12px;color:var(--muted)}
+.empty{padding:34px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+.fab{position:fixed;inset-inline-start:16px;bottom:22px;z-index:9;background:var(--brand);color:#fff;border:0;border-radius:999px;height:56px;padding:0 22px;font-size:17px;font-weight:700;box-shadow:0 8px 22px rgba(15,61,46,.35)}
+.sheet{position:fixed;inset:0;background:rgba(10,20,15,.45);z-index:20;display:none;align-items:flex-end}
+.sheet.open{display:flex}
+.card{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.card h2{margin:0 0 14px;font-size:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,button,textarea{font-family:inherit;font-size:16px}
+input[type=text],input[type=password],input[type=number],input[type=date]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfb}
+.pick{display:flex;align-items:center;gap:10px;padding:12px;border:1px dashed #c9d4cd;border-radius:12px;color:var(--brand);font-weight:600}
+.pick input{display:none}
+.preview{max-width:100%;border-radius:12px;margin-top:10px;display:none}
+.actions{display:flex;gap:10px;margin-top:18px}
+.actions button{flex:1;padding:14px;border-radius:12px;border:0;font-weight:700}
+.save{background:var(--brand);color:#fff}
+.cancel{background:#eef2ef;color:var(--ink)}
+.err{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px}
+.gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 24px}
+.gate .mark{font-weight:800;font-size:20px;letter-spacing:1px;color:var(--brand);margin-bottom:26px}
+.gate h2{margin:0 0 6px;font-size:24px}
+.gate p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.5}
+.gate input{width:100%;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:17px;margin-bottom:10px}
+.gate button{margin-top:6px;width:100%;padding:15px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:16px}
+.gate .foot{margin-top:26px;font-size:12px;color:var(--muted);text-align:center}
+.viewer{position:fixed;inset:0;background:#000;z-index:40;display:none;align-items:center;justify-content:center}
+.viewer.open{display:flex}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#eef2ef;color:var(--muted);margin-inline-start:6px}
+.sheetbtn{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff;color:var(--brand);font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.sheetbtn:active{opacity:.85}
+.sheetbtn svg{width:19px;height:19px;flex:0 0 19px}
+.sheetbtn .ext{opacity:.55;font-size:13px}
+.money{margin:10px 12px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px 12px}
+.mline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0}
+.mline .ml{font-size:13.5px;color:var(--muted)}
+.mline .mv{font-size:15.5px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.mline.sub .ml{padding-inline-start:16px;font-size:12.5px}
+.mline.sub .mv{font-size:13.5px;font-weight:600;color:var(--muted)}
+.mnote{font-size:11.5px;color:#8a978f;line-height:1.55;margin:1px 0 5px}
+.mline.bal{border-top:1px solid var(--line);margin-top:5px;padding-top:9px}
+.mline.bal .ml{font-size:14.5px;font-weight:800;color:var(--ink)}
+.mline.bal .mv{font-size:19px;font-weight:800;color:var(--brand)}
+.fabs{position:fixed;inset-inline-start:16px;bottom:22px;z-index:9;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.fabs .fab{position:static;inset-inline-start:auto;bottom:auto}
+.fab2{background:#fff;color:var(--brand);border:1.5px solid var(--brand);border-radius:999px;height:48px;padding:0 18px;font-size:15px;font-weight:700;box-shadow:0 6px 16px rgba(15,61,46,.18)}
+.mediagrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 12px 2px}
+.mtile{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#eef2ef;border:1px solid var(--line)}
+.mtile img{width:100%;height:100%;object-fit:cover;display:block}
+.mtile .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;background:#0f3d2e}
+.mtile .tag{position:absolute;inset-inline-start:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px}
+.hint{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 6px}
+.mbtn{display:block;width:calc(100% - 24px);margin:8px 12px 2px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--brand);font-weight:700;font-size:14px;font-family:inherit}
+.creds{background:#f4f7f5;border:1px dashed #c9d4cd;border-radius:12px;padding:12px;margin:6px 0 4px}
+.creds .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}
+.creds .kv b{font-family:ui-monospace,Menlo,monospace;font-size:16px;letter-spacing:.5px}
+.copywarn{font-size:12px;color:var(--danger);margin-top:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const BASE='https://jbvnubvuqcqggdreyrgq.supabase.co';
+const KEY='sb_publishable_EyG1A-vtUWi5GczJxzxABQ_WTPY269a';
+const SUFFIX='@cladire.app';
+const SHEET='https://docs.google.com/spreadsheets/d/1-3bcM9FU34q93dxpY4GwQLYeUem_c6C3ST7GB3RFHDM/edit';
+/* Payments received and custody live in the database (table client_money), never in this file.
+   They are read with the signed-in session: the owner sees every project, a client sees only
+   their own row. Expenses are summed live from the portal data. */
+let S=readSession(), P=null, ROUTE={name:'home'}, PHOTO=null;
+
+function readSession(){try{return JSON.parse(localStorage.getItem('cladire_portal')||'null')}catch(e){return null}}
+function writeSession(s){S=s;try{s?localStorage.setItem('cladire_portal',JSON.stringify(s)):localStorage.removeItem('cladire_portal')}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+
+async function refresh(){
+  if(!S||!S.refresh_token) return false;
+  const r=await fetch(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.refresh_token})});
+  if(!r.ok) return false;
+  const j=await r.json();
+  writeSession({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((j.expires_in||3600)*1000),user:j.user||S.user});
+  return true;
+}
+async function api(path,opt){
+  opt=opt||{};
+  if(!S) throw new Error('no-session');
+  if(S.expires_at && Date.now()>S.expires_at-90000){ await refresh(); }
+  const h=Object.assign({'apikey':KEY,'Authorization':'Bearer '+S.access_token},opt.headers||{});
+  const r=await fetch(BASE+path,Object.assign({},opt,{headers:h}));
+  if(r.status===401 && S.refresh_token){ if(await refresh()){ h['Authorization']='Bearer '+S.access_token; return fetch(BASE+path,Object.assign({},opt,{headers:h})); } }
+  return r;
+}
+async function jget(path){ const r=await api(path); if(!r.ok) throw new Error('http '+r.status); return r.json(); }
+
+async function login(user,pass){
+  const raw=String(user||'').trim();
+  const email=raw.indexOf('@')>-1?raw:raw+SUFFIX;
+  const r=await fetch(BASE+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass})});
+  let j={}; try{j=await r.json()}catch(e){}
+  if(!r.ok){
+    const code=j.error_code||j.code||'';
+    return {ok:false,msg:(code==='invalid_credentials'||code==='invalid_grant')?'اسم المستخدم أو كلمة السر مش صح':'مش قادر أدخل دلوقتي. جرّب تاني.'};
+  }
+  writeSession({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((j.expires_in||3600)*1000),user:j.user});
+  return {ok:true};
+}
+
+function logout(){ writeSession(null); P=null; ROUTE={name:'home'}; renderLogin(); }
+
+/* ---------- views ---------- */
+
+function renderLogin(msg){
+  document.body.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='gate';
+  wrap.innerHTML=`
+    <div class="mark">CLÀDIRE</div>
+    <h2>بوابة العملاء</h2>
+    <p>ادخل باسم المستخدم وكلمة السر اللي وصلك، وهتشوف حساب مشروعك.</p>
+    <input id="u" type="text" inputmode="email" autocapitalize="none" autocomplete="username" placeholder="اسم المستخدم">
+    <input id="p" type="password" autocomplete="current-password" placeholder="كلمة السر">
+    <button id="go">دخول</button>
+    <div class="err" id="e">${esc(msg||'')}</div>
+    <div class="foot">Clàdire Design &amp; Finishing</div>`;
+  document.body.appendChild(wrap);
+  const submit=async()=>{
+    const u=$('u').value, p=$('p').value;
+    if(!u||!p){ $('e').textContent='اكتب اسم المستخدم وكلمة السر'; return; }
+    $('go').disabled=true; $('go').textContent='بيدخل...'; $('e').textContent='';
+    const res=await login(u,p);
+    if(!res.ok){ $('go').disabled=false; $('go').textContent='دخول'; $('e').textContent=res.msg; return; }
+    await boot();
+  };
+  $('go').onclick=submit;
+  $('p').addEventListener('keydown',e=>{ if(e.key==='Enter') submit(); });
+  $('u').addEventListener('keydown',e=>{ if(e.key==='Enter') $('p').focus(); });
+}
+
+function header(html){ return `<header>${html}</header>`; }
+
+/* owner-only shortcut to his Google Sheet (never rendered in the client view) */
+function sheetLink(){
+  return `<a class="sheetbtn" href="${SHEET}" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M3.5 15h17M9.5 3.5v17"/></svg>
+    <span>الملف على Google Sheets</span><span class="ext">↗</span></a>`;
+}
+
+function fmtDate(d){
+  if(!d) return '';
+  const p=String(d).slice(0,10).split('-');
+  return p.length===3? p[2]+'/'+p[1]+'/'+p[0] : String(d);
+}
+async function getMoney(c){
+  if(!c||!c.id) return null;
+  try{
+    const rows=await jget('/rest/v1/client_money?select=payments,custody,asof&client_id=eq.'+c.id);
+    const m=rows&&rows[0]; if(!m) return null;
+    return {payments:Number(m.payments||0),custody:Number(m.custody||0),asof:fmtDate(m.asof)};
+  }catch(e){ return null; }
+}
+async function moneyEl(c,spent){
+  const m=await getMoney(c); if(!m) return null;
+  const bal=m.payments-Number(spent||0);
+  const owner=!!(P&&P.role==='owner');
+  const label=bal<0?(owner?'الباقي ليك':'المتبقي عليك للشركة'):(bal>0?(owner?'الباقي عليك':'الباقي ليك'):'مفيش باقي');
+  const balNote=owner
+    ? `الباقي = المدفوعات − المصروفات.`
+    : (bal<0?`المتبقي عليك للشركة = إجمالي المصروفات − إجمالي المدفوعات.`
+      :(bal>0?`الباقي ليك = إجمالي المدفوعات − إجمالي المصروفات.`:`الحساب متساوي.`));
+  const el=document.createElement('div'); el.className='money';
+  el.innerHTML=`
+    <div class="mline"><span class="ml">إجمالي المصروفات</span><span class="mv">${fmt(spent)}</span></div>
+    <div class="mline"><span class="ml">إجمالي المدفوعات (المستلم)</span><span class="mv">${fmt(m.payments)}</span></div>
+    <div class="mline sub"><span class="ml">العهدة</span><span class="mv">${fmt(m.custody)}</span></div>
+    <div class="mnote">العهدة = التحويلات المسجلة لتمويل الخامات في شيت حساب العميل. مش مبلغ زيادة على المدفوعات اللي فوق.</div>
+    <div class="mline bal"><span class="ml">${label}</span><span class="mv">${fmt(Math.abs(bal))}</span></div>
+    <div class="mnote">${balNote} المدفوعات والعهدة من شيت حساب المشروع بتاريخ ${esc(m.asof)}.</div>`;
+  return el;
+}
+
+async function boot(){
+  try{
+    const rows=await jget('/rest/v1/profiles?select=role,client_id,username,email&id=eq.'+S.user.id);
+    P=(rows&&rows[0])||null;
+  }catch(e){ P=null; }
+  if(!P){ writeSession(null); renderLogin('الحساب ده مش مربوط ببوابة. كلّم الإدارة.'); return; }
+  if(P.role==='owner'){ ROUTE={name:'home'}; await ownerHome(); }
+  else { ROUTE={name:'client'}; await clientHome(); }
+}
+
+async function ownerHome(){
+  document.body.innerHTML=header(`
+    <div class="top"><h1>لوحة الحسابات</h1><button class="linkbtn" id="out">خروج</button></div>
+    <div class="total"><b id="gt">—</b><span>ج.م</span></div>
+    <div class="count" id="gc"></div>
+    ${sheetLink()}`);
+  const list=document.createElement('div'); list.className='list'; list.id='list'; document.body.appendChild(list);
+  $('out').onclick=logout;
+  const addFab=document.createElement('button'); addFab.className='fab'; addFab.textContent='أضف عميل'; addFab.onclick=openAddClient; document.body.appendChild(addFab);
+  let clients=[], exps=[];
+  try{
+    clients=await jget('/rest/v1/clients?select=id,name,project&order=name.asc');
+    exps=await jget('/rest/v1/expenses?select=client_id,amount&limit=5000');
+  }catch(e){ list.innerHTML='<div class="empty">مش قادر أجيب البيانات دلوقتي.</div>'; return; }
+  const per={}; let gt=0;
+  exps.forEach(x=>{ const k=x.client_id||'-'; per[k]=per[k]||{n:0,sum:0}; per[k].n++; per[k].sum+=Number(x.amount||0); gt+=Number(x.amount||0); });
+  $('gt').textContent=fmt(gt);
+  $('gc').textContent=clients.length+(clients.length===1?' عميل':' عملاء')+' · '+exps.length+' بند';
+  if(clients.length===1){ const mb=await moneyEl(clients[0],gt); if(mb) document.body.insertBefore(mb,list); }
+  if(!clients.length){ list.innerHTML='<div class="empty">مفيش عملاء مضافين لسه.</div>'; return; }
+  clients.forEach(c=>{
+    const t=per[c.id]||{n:0,sum:0};
+    const d=document.createElement('div'); d.className='row tap';
+    d.innerHTML=`<div class="txt"><div class="desc">${esc(c.name)}</div>
+      <div class="meta">${esc(c.project||'')} · ${t.n} بند</div></div>
+      <div class="amt">${fmt(t.sum)}</div><div class="chev">‹</div>`;
+    d.onclick=()=>ownerClient(c);
+    list.appendChild(d);
+  });
+  const foot=document.createElement('div'); foot.className='sec'; foot.textContent='كل عميل بيشوف حسابه هو بس.';
+  document.body.appendChild(foot);
+}
+
+async function ownerClient(c){
+  ROUTE={name:'detail',client:c};
+  document.body.innerHTML=header(`
+    <div class="top"><h1>${esc(c.name)}</h1><button class="linkbtn" id="back">رجوع</button></div>
+    <div class="total"><b id="ct">—</b><span>ج.م</span></div>
+    <div class="count">${esc(c.project||'')}</div>
+    ${sheetLink()}`);
+  const list=document.createElement('div'); list.className='list'; document.body.appendChild(list);
+  const fabs=document.createElement('div'); fabs.className='fabs';
+  const fabMedia=document.createElement('button'); fabMedia.className='fab2'; fabMedia.textContent='أضف صور وفيديوهات الشغل'; fabs.appendChild(fabMedia);
+  const fab=document.createElement('button'); fab.className='fab'; fab.textContent='أضف مصروف'; fabs.appendChild(fab);
+  document.body.appendChild(fabs);
+  $('back').onclick=ownerHome;
+  let rows=[];
+  try{ rows=await jget('/rest/v1/expenses?select=description,amount,spent_on,created_at,photo&client_id=eq.'+c.id+'&order=created_at.desc&limit=2000'); }
+  catch(e){ list.innerHTML='<div class="empty">مش قادر أجيب البيانات دلوقتي.</div>'; return; }
+  let sum=0; rows.forEach(x=>sum+=Number(x.amount||0));
+  $('ct').textContent=fmt(sum);
+  { const mb=await moneyEl(c,sum); if(mb) document.body.insertBefore(mb,list);
+    const eb=document.createElement('button'); eb.className='mbtn'; eb.textContent='تحديث المدفوعات والعهدة';
+    eb.onclick=()=>openMoneyEdit(c); document.body.insertBefore(eb,list); }
+  { const sec=document.createElement('div'); sec.className='sec'; sec.textContent='صور وفيديوهات الشغل'; document.body.insertBefore(sec,list);
+    const host=document.createElement('div'); host.id='media'; document.body.insertBefore(host,list); renderMedia(c); }
+  if(!rows.length){ list.innerHTML='<div class="empty">مفيش مصروفات على الحساب ده لسه.</div>'; }
+  rows.forEach(x=>{
+    const d=document.createElement('div'); d.className='row';
+    const photo=x.photo?`<img class="thumb" data-photo="${esc(x.photo)}" alt="">`:'';
+    d.innerHTML=`${photo}<div class="txt"><div class="desc">${esc(x.description||'')}</div>
+      <div class="meta">${esc(dateLabel(x))}</div></div><div class="amt">${fmt(x.amount)}</div>`;
+    const th=d.querySelector('.thumb');
+    if(th){ th.onclick=()=>openReceipt(x.photo); loadThumb(th,x.photo); }
+    list.appendChild(d);
+  });
+  fab.onclick=()=>openAdd(c);
+  fabMedia.onclick=()=>openMediaAdd(c);
+}
+
+async function clientHome(){
+  document.body.innerHTML=header(`
+    <div class="top"><h1>حساب المشروع</h1><button class="linkbtn" id="out">خروج</button></div>
+    <div class="total"><b id="ct">—</b><span>ج.م</span></div>
+    <div class="count" id="cc"></div>`);
+  const list=document.createElement('div'); list.className='list'; document.body.appendChild(list);
+  $('out').onclick=logout;
+  let rows=[], me=null;
+  try{
+    const q=await Promise.all([
+      jget('/rest/v1/client_expenses?select=description,amount,spent_on,created_at&order=created_at.desc&limit=2000'),
+      jget('/rest/v1/clients?select=id,name,project&id=eq.'+P.client_id)
+    ]);
+    rows=q[0]; me=(q[1]&&q[1][0])||null;
+  }catch(e){ list.innerHTML='<div class="empty">مش قادر أجيب بيانات الحساب دلوقتي.</div>'; return; }
+  let sum=0; rows.forEach(x=>sum+=Number(x.amount||0));
+  $('ct').textContent=fmt(sum);
+  $('cc').textContent=(me?esc(me.name)+' · ':'')+rows.length+' بند';
+  if(me&&me.project){ const s=document.createElement('div'); s.className='sec'; s.textContent=me.project; document.body.insertBefore(s,list); }
+  { const mb=await moneyEl(me,sum); if(mb) document.body.insertBefore(mb,list); }
+  if(!rows.length){ list.innerHTML='<div class="empty">مفيش بنود مسجلة لسه.</div>'; return; }
+  rows.forEach(x=>{
+    const d=document.createElement('div'); d.className='row';
+    d.innerHTML=`<div class="txt"><div class="desc">${esc(x.description||'')}</div>
+      <div class="meta">${esc(dateLabel(x))}</div></div><div class="amt">${fmt(x.amount)}</div>`;
+    list.appendChild(d);
+  });
+  const foot=document.createElement('div'); foot.className='sec'; foot.textContent='الحساب للعرض بس. لو في حاجة مش واضحة كلّم الإدارة.';
+  document.body.appendChild(foot);
+}
+
+function dateLabel(x){
+  if(x.spent_on){ const s=String(x.spent_on); if(/^\d{8}$/.test(s)) return s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8); return s; }
+  if(x.created_at) return String(x.created_at).slice(0,10);
+  return '';
+}
+
+/* ---------- receipts (owner only) ---------- */
+async function loadThumb(img,val){
+  if(/^data:/.test(val)){ img.src=val; return; }
+  const u=await signUrl(val); if(u) img.src=u;
+}
+async function openReceipt(val){
+  let u=val;
+  if(!/^data:/.test(val)){ u=await signUrl(val); }
+  if(!u){ return; }
+  ensureViewer();
+  $('viewerImg').src=u; $('viewer').classList.add('open');
+}
+async function signUrl(path){
+  const r=await api('/storage/v1/object/sign/receipts/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
+  if(!r.ok) return null;
+  const j=await r.json();
+  return j&&j.signedURL?(BASE+'/storage/v1'+j.signedURL):null;
+}
+function ensureViewer(){
+  let v=$('viewer');
+  if(!v){ v=document.createElement('div'); v.className='viewer'; v.id='viewer'; v.innerHTML='<img id="viewerImg" alt="">';
+    v.onclick=()=>{ v.classList.remove('open'); const i=$('viewerImg'); if(i) i.src=''; };
+    document.body.appendChild(v); }
+  return v;
+}
+
+/* ---------- add expense (owner) ---------- */
+/* ---------- work photos & videos (owner only, grouped per project) ---------- */
+const MEDIA_BUCKET='receipts';
+const MEDIA_MAX_VIDEO=45*1024*1024;
+function mediaPrefix(c){ return 'media/'+c.id+'/'; }
+
+async function listMedia(c){
+  const r=await api('/storage/v1/object/list/'+MEDIA_BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({prefix:mediaPrefix(c),limit:100,sortBy:{column:'name',order:'desc'}})});
+  if(!r.ok) return [];
+  let j=[]; try{ j=await r.json(); }catch(e){ return []; }
+  return (j||[]).filter(x=>x&&x.name&&x.id);
+}
+async function signMedia(c,names){
+  const out={};
+  if(!names.length) return out;
+  const r=await api('/storage/v1/object/sign/'+MEDIA_BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({expiresIn:3600,paths:names.map(n=>mediaPrefix(c)+n)})});
+  if(!r.ok) return out;
+  let j=[]; try{ j=await r.json(); }catch(e){ return out; }
+  (j||[]).forEach(x=>{
+    if(!x||!x.signedURL) return;
+    const n=String(x.path||'').split('/').pop();
+    if(n) out[n]=BASE+'/storage/v1'+x.signedURL;
+  });
+  return out;
+}
+function isVideoName(name,mt){ return /^video\//.test(mt||'')||/\.(mp4|mov|m4v|webm|3gp|avi)$/i.test(name||''); }
+
+async function renderMedia(c){
+  const host=document.getElementById('media'); if(!host) return;
+  host.innerHTML='<div class="hint" style="padding:8px 14px">بيحمّل الصور…</div>';
+  let items=[]; try{ items=await listMedia(c); }catch(e){ items=[]; }
+  if(!items.length){ host.innerHTML='<div class="hint" style="padding:8px 14px">مفيش صور أو فيديوهات للشغل لسه. دوس «أضف صور وفيديوهات الشغل».</div>'; return; }
+  const urls=await signMedia(c,items.map(x=>x.name));
+  host.innerHTML='';
+  const grid=document.createElement('div'); grid.className='mediagrid';
+  items.forEach(it=>{
+    const mt=(it.metadata&&it.metadata.mimetype)||'';
+    const vid=isVideoName(it.name,mt);
+    const u=urls[it.name];
+    const t=document.createElement('div'); t.className='mtile';
+    if(u&&!vid){ t.innerHTML='<img loading="lazy" src="'+esc(u)+'" alt="">'; }
+    else { t.innerHTML='<div class="ph">'+(vid?'▶':'📷')+'</div>'+(vid?'<span class="tag">فيديو</span>':''); }
+    if(u) t.onclick=()=>openMedia(u,vid);
+    grid.appendChild(t);
+  });
+  host.appendChild(grid);
+}
+function openMedia(u,vid){
+  let v=document.getElementById('mview');
+  if(!v){ v=document.createElement('div'); v.className='viewer'; v.id='mview';
+    v.onclick=()=>{ v.classList.remove('open'); v.innerHTML=''; };
+    document.body.appendChild(v); }
+  v.innerHTML=vid?('<video src="'+esc(u)+'" controls playsinline autoplay style="max-width:100%;max-height:100%"></video>')
+                 :('<img src="'+esc(u)+'" alt="">');
+  v.classList.add('open');
+}
+function compressImage(f){
+  return new Promise(res=>{
+    const img=new Image(); const url=URL.createObjectURL(f);
+    img.onload=()=>{
+      const max=1600; let w=img.width,h=img.height;
+      if(w>max||h>max){ const k=Math.min(max/w,max/h); w=Math.round(w*k); h=Math.round(h*k); }
+      const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b=>res(b),'image/jpeg',0.75);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); res(null); };
+    img.src=url;
+  });
+}
+function openMediaAdd(c){
+  const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
+  sheet.innerHTML=`<div class="card">
+    <h2>صور وفيديوهات الشغل</h2>
+    <p class="hint">اختار صور أو فيديوهات من الموبايل — ممكن كذا حاجة مرة واحدة. بتتحفظ على المشروع وبتظهر تحت في صفحته.</p>
+    <label class="pick" for="mFiles">📷 اختار صور أو فيديوهات</label>
+    <input id="mFiles" type="file" accept="image/*,video/*" multiple>
+    <div class="err" id="mErr"></div>
+    <div class="actions"><button class="cancel" id="mCancel">إغلاق</button></div>
+  </div>`;
+  document.body.appendChild(sheet);
+  const err=sheet.querySelector('#mErr'), inp=sheet.querySelector('#mFiles');
+  sheet.querySelector('#mCancel').onclick=()=>sheet.remove();
+  inp.onchange=async e=>{
+    const files=Array.from(e.target.files||[]);
+    if(!files.length) return;
+    let done=0, failed=0, skipped=0;
+    for(let i=0;i<files.length;i++){
+      const f=files[i];
+      err.style.color='#0f3d2e';
+      err.textContent='بيتحمّل '+(i+1)+' من '+files.length+'…';
+      let blob=f, type=f.type||'', ext=(f.name.split('.').pop()||'').toLowerCase();
+      const isImg=/^image\//.test(type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name);
+      const isVid=isVideoName(f.name,type);
+      if(isImg){
+        const cb=await compressImage(f);
+        if(cb){ blob=cb; type='image/jpeg'; ext='jpg'; }
+        else { ext=ext||'jpg'; }
+      } else if(isVid){
+        if(f.size>MEDIA_MAX_VIDEO){ skipped++; continue; }
+        if(!type) type='video/mp4';
+        if(!ext) ext='mp4';
+      } else { skipped++; continue; }
+      const name=mediaPrefix(c)+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+      try{
+        const up=await api('/storage/v1/object/'+MEDIA_BUCKET+'/'+name,{method:'POST',headers:{'Content-Type':type},body:blob});
+        if(up.ok) done++; else failed++;
+      }catch(ex){ failed++; }
+    }
+    err.style.color='';
+    if(failed){ err.textContent='ماعرفتش أرفع '+failed+' ملف. جرّب تاني.'; }
+    else if(skipped&&!done){ err.textContent='الملفات دي كبيرة أو مش مدعومة.'; }
+    else if(done){ err.textContent='تم رفع '+done+' ملف ✓'; }
+    await renderMedia(c);
+    if(done) setTimeout(()=>{ if(sheet.parentNode) sheet.remove(); },900);
+  };
+}
+
+/* ---------- owner: payments + custody (stored in the database) ---------- */
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function openMoneyEdit(c){
+  const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
+  sheet.innerHTML=`<div class="card">
+    <h2>تحديث المدفوعات والعهدة</h2>
+    <p class="hint">الأرقام دي بتظهر في حساب المشروع — عندك وعند العميل. خدها من شيت المشروع.</p>
+    <label>إجمالي المدفوعات (المستلم)</label>
+    <input id="mPay" type="number" inputmode="numeric" placeholder="0">
+    <label>العهدة</label>
+    <input id="mCus" type="number" inputmode="numeric" placeholder="0">
+    <div class="err" id="mErr"></div>
+    <div class="actions"><button class="cancel" id="mCancel">إلغاء</button><button class="save" id="mSave">حفظ</button></div>
+  </div>`;
+  document.body.appendChild(sheet);
+  const err=sheet.querySelector('#mErr');
+  getMoney(c).then(m=>{ if(!m) return; sheet.querySelector('#mPay').value=m.payments; sheet.querySelector('#mCus').value=m.custody; });
+  sheet.querySelector('#mCancel').onclick=()=>sheet.remove();
+  sheet.querySelector('#mSave').onclick=async()=>{
+    const pay=parseInt(sheet.querySelector('#mPay').value,10);
+    const cus=parseInt(sheet.querySelector('#mCus').value,10);
+    err.textContent='';
+    if(isNaN(pay)||pay<0){ err.textContent='اكتب إجمالي المدفوعات'; return; }
+    if(isNaN(cus)||cus<0){ err.textContent='اكتب العهدة'; return; }
+    const btn=sheet.querySelector('#mSave'); btn.disabled=true; btn.textContent='بيحفظ...';
+    let r;
+    try{
+      r=await api('/rest/v1/client_money?on_conflict=client_id',{method:'POST',
+        headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+        body:JSON.stringify([{client_id:c.id,payments:pay,custody:cus,asof:todayISO(),updated_at:new Date().toISOString()}])});
+    }catch(e){ r={ok:false}; }
+    btn.disabled=false; btn.textContent='حفظ';
+    if(!r.ok){ err.textContent='ماعرفتش أحفظ. جرّب تاني.'; return; }
+    sheet.remove(); await ownerClient(c);
+  };
+}
+
+/* ---------- owner: add a client with their own login ---------- */
+function genPassword(){
+  const A='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s='', a=null;
+  try{ a=new Uint32Array(10); crypto.getRandomValues(a); }catch(e){ a=null; }
+  for(let i=0;i<10;i++){ const n=a? a[i] : Math.floor(Math.random()*1e9); s+=A[n%A.length]; }
+  return s;
+}
+async function rpcCreateClient(name,phone,project,username,password){
+  const r=await api('/rest/v1/rpc/create_client_account',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({p_name:name,p_phone:phone,p_project:project,p_username:username,p_password:password})});
+  let msg=''; try{ msg=await r.text(); }catch(e){}
+  return {ok:r.ok,status:r.status,msg:msg};
+}
+function showCreds(name,user,pass){
+  const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
+  sheet.innerHTML=`<div class="card">
+    <h2>تم إنشاء حساب ${esc(name)}</h2>
+    <div class="creds">
+      <div class="kv"><span>اسم المستخدم</span><b id="cvUser">${esc(user)}</b></div>
+      <div class="kv"><span>كلمة السر</span><b id="cvPass">${esc(pass)}</b></div>
+    </div>
+    <div class="copywarn">دي هتظهر مرة واحدة بس — انسخها وابعتها للعميل دلوقتي.</div>
+    <div class="actions"><button class="save" id="cvCopy">انسخ</button><button class="cancel" id="cvDone">تم</button></div>
+    <div class="err" id="cvMsg"></div>
+  </div>`;
+  document.body.appendChild(sheet);
+  const msg=sheet.querySelector('#cvMsg');
+  sheet.querySelector('#cvCopy').onclick=async()=>{
+    const text='اسم المستخدم: '+user+'\nكلمة السر: '+pass;
+    try{ await navigator.clipboard.writeText(text); msg.style.color='#0f3d2e'; msg.textContent='اتنسخت ✓'; }
+    catch(e){ msg.textContent='ماعرفتش أنسخ — اكتبهم بإيدك.'; }
+  };
+  sheet.querySelector('#cvDone').onclick=()=>{ sheet.remove(); ownerHome(); };
+}
+function openAddClient(){
+  const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
+  sheet.innerHTML=`<div class="card">
+    <h2>أضف عميل</h2>
+    <p class="hint">الاسم ورقم الموبايل واسم المشروع. هيطلعلك يوزر وباسورد للعميل تبعتهمله بنفسك.</p>
+    <label>اسم العميل</label>
+    <input id="cName" type="text" placeholder="مثال: هيثم رمزي">
+    <label>الموبايل</label>
+    <input id="cPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+    <label>اسم المشروع</label>
+    <input id="cProj" type="text" placeholder="مثال: وصال — عمارة 189، شقة 54">
+    <div class="err" id="cErr"></div>
+    <div class="actions"><button class="cancel" id="cCancel">إلغاء</button><button class="save" id="cSave">أضف</button></div>
+  </div>`;
+  document.body.appendChild(sheet);
+  const err=sheet.querySelector('#cErr');
+  sheet.querySelector('#cCancel').onclick=()=>sheet.remove();
+  sheet.querySelector('#cSave').onclick=async()=>{
+    const name=sheet.querySelector('#cName').value.trim();
+    const phone=sheet.querySelector('#cPhone').value.trim();
+    const project=sheet.querySelector('#cProj').value.trim();
+    const digits=phone.replace(/\D/g,'');
+    err.textContent='';
+    if(!name){ err.textContent='اكتب اسم العميل'; return; }
+    if(digits.length<8){ err.textContent='اكتب رقم موبايل صح'; return; }
+    if(!project){ err.textContent='اكتب اسم المشروع'; return; }
+    const btn=sheet.querySelector('#cSave'); btn.disabled=true; btn.textContent='بيضيف...';
+    const pass=genPassword();
+    let user='c'+digits;
+    let res=await rpcCreateClient(name,phone,project,user,pass);
+    if(!res.ok && /username_taken/.test(res.msg||'')){
+      user='c'+digits+Math.floor(Math.random()*90+10);
+      res=await rpcCreateClient(name,phone,project,user,pass);
+    }
+    btn.disabled=false; btn.textContent='أضف';
+    if(!res.ok){
+      err.textContent=/not_owner/.test(res.msg||'')?'الحساب ده مش حساب صاحب البوابة.':'ماعرفتش أضيف العميل. جرّب تاني.';
+      return;
+    }
+    sheet.remove(); showCreds(name,user,pass);
+  };
+}
+
+function openAdd(c){
+  const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
+  sheet.innerHTML=`<div class="card">
+    <h2>مصروف جديد — ${esc(c.name)}</h2>
+    <label>البيان</label>
+    <input id="fDesc" type="text" placeholder="مثال: طوب واسمنت">
+    <label>المبلغ (ج.م)</label>
+    <input id="fAmt" type="number" inputmode="numeric" placeholder="0">
+    <label>التاريخ</label>
+    <input id="fDate" type="date">
+    <label>صورة الإيصال</label>
+    <label class="pick" for="fPhoto">📷 صوّر الإيصال</label>
+    <input id="fPhoto" type="file" accept="image/*" capture="environment">
+    <img class="preview" id="preview">
+    <div class="err" id="formErr"></div>
+    <div class="actions"><button class="cancel" id="cancelBtn">إلغاء</button><button class="save" id="saveBtn">سجّل</button></div>
+  </div>`;
+  document.body.appendChild(sheet);
+  PHOTO=null;
+  const today=new Date();
+  const iso=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  sheet.querySelector('#fDate').value=iso;
+  sheet.querySelector('#cancelBtn').onclick=()=>{ sheet.remove(); PHOTO=null; };
+  sheet.querySelector('#fPhoto').onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const img=new Image(); const url=URL.createObjectURL(f);
+    img.onload=()=>{
+      const max=1400; let w=img.width,h=img.height;
+      if(w>max||h>max){ const k=Math.min(max/w,max/h); w=Math.round(w*k); h=Math.round(h*k); }
+      const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      PHOTO=cv.toDataURL('image/jpeg',0.72);
+      const pv=sheet.querySelector('#preview'); pv.src=PHOTO; pv.style.display='block';
+      URL.revokeObjectURL(url);
+    };
+    img.src=url;
+  };
+  sheet.querySelector('#saveBtn').onclick=async()=>{
+    const desc=sheet.querySelector('#fDesc').value.trim();
+    const amt=parseInt(sheet.querySelector('#fAmt').value,10);
+    const dt=sheet.querySelector('#fDate').value||'';
+    const err=sheet.querySelector('#formErr'); err.textContent='';
+    if(!desc){ err.textContent='اكتب البيان'; return; }
+    if(!amt||amt<=0){ err.textContent='اكتب المبلغ'; return; }
+    const btn=sheet.querySelector('#saveBtn'); btn.disabled=true; btn.textContent='بيحفظ...';
+    let path=null;
+    if(PHOTO){
+      const blob=await (await fetch(PHOTO)).blob();
+      const name='r/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+      const up=await api('/storage/v1/object/receipts/'+name,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
+      if(up.ok) path=name; else { err.textContent='ماعرفتش أرفع الصورة. جرّب من غيرها.'; btn.disabled=false; btn.textContent='سجّل'; return; }
+    }
+    const body=[{client_id:c.id,description:desc,amount:amt,spent_on:dt?parseInt(dt.replace(/-/g,''),10):null,photo:path,created_at:new Date().toISOString()}];
+    const r=await api('/rest/v1/expenses',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(body)});
+    btn.disabled=false; btn.textContent='سجّل';
+    if(r.ok){ sheet.remove(); PHOTO=null; await ownerClient(c); }
+    else { err.textContent='ماعرفتش أحفظ. جرّب تاني.'; }
+  };
+}
+
+/* ---------- start ---------- */
+(async()=>{
+  if(!S||!S.access_token){ renderLogin(); return; }
+  await boot();
+})();
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="5232a1a7-8a1c-4dee-912e-72d0f4004493" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="5232a1a7-8a1c-4dee-912e-72d0f4004493" data-app-host="app.netlify.com" data-account-tier="free"></script>
