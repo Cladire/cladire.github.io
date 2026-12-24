@@ -147,6 +147,25 @@
       transform: translateY(-2px);
       background: linear-gradient(135deg, var(--gold-hover), var(--gold));
     }
+    .portal-pill {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-top: 18px;
+      padding: 8px 18px;
+      border: 1.5px solid var(--gold);
+      border-radius: 25px;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.95rem;
+      position: relative;
+      z-index: 2;
+      transition: all 0.3s ease;
+    }
+    .portal-pill:hover {
+      background: var(--gold);
+      color: #000;
+    }
     .hero {
       display: flex;
       flex-direction: column;
@@ -590,6 +609,7 @@
     @media (max-width: 768px) {
       header { padding: 10px 4%; }
       nav { display: none; }
+      .portal-pill { display: inline-flex; }
       .contact-container { grid-template-columns: 1fr; }
       .slide-item { flex: 0 0 82% !important; width: 82% !important; min-width: 82% !important; height: 230px; }
       .slider-btn { display: none; }
@@ -611,7 +631,7 @@
       <a href="#services" data-i18n="nav_services">خدماتنا</a>
       <a href="#portfolio" data-i18n="nav_portfolio">سابقة الأعمال</a>
       <a href="#contact" data-i18n="nav_contact">تواصل معنا</a>
-      <a href="portal.html" data-i18n="nav_portal">بوابة الحسابات</a>
+      <a href="portal.html" data-i18n="nav_portal">بوابة العملاء</a>
     </nav>
     <div class="header-actions">
       <button class="lang-toggle-btn" onclick="toggleLanguage()" id="langBtn">
@@ -630,6 +650,8 @@
     <a href="#contact" class="btn-action" style="padding: 12px 28px; font-size: 1.05rem;" data-i18n="hero_cta">
       احجز استشارة / مقايسة مجانية
     </a>
+
+    <a href="portal.html" class="portal-pill" data-i18n="nav_portal">بوابة العملاء</a>
   </div>
 
   <section id="about">
@@ -858,7 +880,7 @@
     const translations = {
       ar: {
         nav_about: "من نحن",
-        nav_portal: "بوابة الحسابات",
+        nav_portal: "بوابة العملاء",
         nav_services: "خدماتنا",
         nav_portfolio: "سابقة الأعمال",
         nav_contact: "تواصل معنا",
@@ -912,7 +934,7 @@
       },
       en: {
         nav_about: "About Us",
-        nav_portal: "Accounts Portal",
+        nav_portal: "Clients Portal",
         nav_services: "Services",
         nav_portfolio: "Portfolio",
         nav_contact: "Contact",
