@@ -288,7 +288,6 @@ async function ownerClient(c){
     ${sheetLink()}`);
   const list=document.createElement('div'); list.className='list'; document.body.appendChild(list);
   const fabs=document.createElement('div'); fabs.className='fabs';
-  const fabMedia=document.createElement('button'); fabMedia.className='fab2'; fabMedia.textContent='أضف صور وفيديوهات الشغل'; fabs.appendChild(fabMedia);
   const fab=document.createElement('button'); fab.className='fab'; fab.textContent='أضف مصروف'; fabs.appendChild(fab);
   document.body.appendChild(fabs);
   $('back').onclick=ownerHome;
@@ -304,8 +303,6 @@ async function ownerClient(c){
     const host=document.createElement('div'); host.id='payments'; document.body.insertBefore(host,list); renderPayments(c); }
   { const head=sectionHead('متابعة الأعمال الأسبوعية','أضف أسبوع',()=>openAddWeek(c)); document.body.insertBefore(head,list);
     const host=document.createElement('div'); host.id='weeks'; document.body.insertBefore(host,list); renderWeeks(c); }
-  { const sec=document.createElement('div'); sec.className='sec'; sec.textContent='صور وفيديوهات الشغل'; document.body.insertBefore(sec,list);
-    const host=document.createElement('div'); host.id='media'; document.body.insertBefore(host,list); renderMedia(c); }
   if(!rows.length){ list.innerHTML='<div class="empty">مفيش مصروفات على الحساب ده لسه.</div>'; }
   rows.forEach(x=>{
     const d=document.createElement('div'); d.className='row';
@@ -317,7 +314,6 @@ async function ownerClient(c){
     list.appendChild(d);
   });
   fab.onclick=()=>openAdd(c);
-  fabMedia.onclick=()=>openMediaAdd(c);
 }
 
 async function clientHome(){
@@ -389,49 +385,11 @@ const MEDIA_BUCKET='receipts';
 const MEDIA_MAX_VIDEO=45*1024*1024;
 function mediaPrefix(c){ return 'media/'+c.id+'/'; }
 
-async function listMedia(c){
-  const r=await api('/storage/v1/object/list/'+MEDIA_BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({prefix:mediaPrefix(c),limit:100,sortBy:{column:'name',order:'desc'}})});
-  if(!r.ok) return [];
-  let j=[]; try{ j=await r.json(); }catch(e){ return []; }
-  return (j||[]).filter(x=>x&&x.name&&x.id);
-}
-async function signMedia(c,names){
-  const out={};
-  if(!names.length) return out;
-  const r=await api('/storage/v1/object/sign/'+MEDIA_BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({expiresIn:3600,paths:names.map(n=>mediaPrefix(c)+n)})});
-  if(!r.ok) return out;
-  let j=[]; try{ j=await r.json(); }catch(e){ return out; }
-  (j||[]).forEach(x=>{
-    if(!x||!x.signedURL) return;
-    const n=String(x.path||'').split('/').pop();
-    if(n) out[n]=BASE+'/storage/v1'+x.signedURL;
-  });
-  return out;
-}
+
+
 function isVideoName(name,mt){ return /^video\//.test(mt||'')||/\.(mp4|mov|m4v|webm|3gp|avi)$/i.test(name||''); }
 
-async function renderMedia(c){
-  const host=document.getElementById('media'); if(!host) return;
-  host.innerHTML='<div class="hint" style="padding:8px 14px">بيحمّل الصور…</div>';
-  let items=[]; try{ items=await listMedia(c); }catch(e){ items=[]; }
-  if(!items.length){ host.innerHTML='<div class="hint" style="padding:8px 14px">مفيش صور أو فيديوهات للشغل لسه. دوس «أضف صور وفيديوهات الشغل».</div>'; return; }
-  const urls=await signMedia(c,items.map(x=>x.name));
-  host.innerHTML='';
-  const grid=document.createElement('div'); grid.className='mediagrid';
-  items.forEach(it=>{
-    const mt=(it.metadata&&it.metadata.mimetype)||'';
-    const vid=isVideoName(it.name,mt);
-    const u=urls[it.name];
-    const t=document.createElement('div'); t.className='mtile';
-    if(u&&!vid){ t.innerHTML='<img loading="lazy" src="'+esc(u)+'" alt="">'; }
-    else { t.innerHTML='<div class="ph">'+(vid?'▶':'📷')+'</div>'+(vid?'<span class="tag">فيديو</span>':''); }
-    if(u) t.onclick=()=>openMedia(u,vid);
-    grid.appendChild(t);
-  });
-  host.appendChild(grid);
-}
+
 function openMedia(u,vid){
   let v=document.getElementById('mview');
   if(!v){ v=document.createElement('div'); v.className='viewer'; v.id='mview';
@@ -456,53 +414,7 @@ function compressImage(f){
     img.src=url;
   });
 }
-function openMediaAdd(c){
-  const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
-  sheet.innerHTML=`<div class="card">
-    <h2>صور وفيديوهات الشغل</h2>
-    <p class="hint">اختار صور أو فيديوهات من الموبايل — ممكن كذا حاجة مرة واحدة. بتتحفظ على المشروع وبتظهر تحت في صفحته.</p>
-    <label class="pick" for="mFiles">📷 اختار صور أو فيديوهات</label>
-    <input id="mFiles" type="file" accept="image/*,video/*" multiple>
-    <div class="err" id="mErr"></div>
-    <div class="actions"><button class="cancel" id="mCancel">إغلاق</button></div>
-  </div>`;
-  document.body.appendChild(sheet);
-  const err=sheet.querySelector('#mErr'), inp=sheet.querySelector('#mFiles');
-  sheet.querySelector('#mCancel').onclick=()=>sheet.remove();
-  inp.onchange=async e=>{
-    const files=Array.from(e.target.files||[]);
-    if(!files.length) return;
-    let done=0, failed=0, skipped=0;
-    for(let i=0;i<files.length;i++){
-      const f=files[i];
-      err.style.color='#0f3d2e';
-      err.textContent='بيتحمّل '+(i+1)+' من '+files.length+'…';
-      let blob=f, type=f.type||'', ext=(f.name.split('.').pop()||'').toLowerCase();
-      const isImg=/^image\//.test(type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name);
-      const isVid=isVideoName(f.name,type);
-      if(isImg){
-        const cb=await compressImage(f);
-        if(cb){ blob=cb; type='image/jpeg'; ext='jpg'; }
-        else { ext=ext||'jpg'; }
-      } else if(isVid){
-        if(f.size>MEDIA_MAX_VIDEO){ skipped++; continue; }
-        if(!type) type='video/mp4';
-        if(!ext) ext='mp4';
-      } else { skipped++; continue; }
-      const name=mediaPrefix(c)+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-      try{
-        const up=await api('/storage/v1/object/'+MEDIA_BUCKET+'/'+name,{method:'POST',headers:{'Content-Type':type},body:blob});
-        if(up.ok) done++; else failed++;
-      }catch(ex){ failed++; }
-    }
-    err.style.color='';
-    if(failed){ err.textContent='ماعرفتش أرفع '+failed+' ملف. جرّب تاني.'; }
-    else if(skipped&&!done){ err.textContent='الملفات دي كبيرة أو مش مدعومة.'; }
-    else if(done){ err.textContent='تم رفع '+done+' ملف ✓'; }
-    await renderMedia(c);
-    if(done) setTimeout(()=>{ if(sheet.parentNode) sheet.remove(); },900);
-  };
-}
+
 
 /* ---------- owner: payments + custody (stored in the database) ---------- */
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
