@@ -336,6 +336,7 @@ async function clientHome(){
   $('cc').textContent=(me?esc(me.name)+' · ':'')+rows.length+' بند';
   if(me&&me.project){ const s=document.createElement('div'); s.className='sec'; s.textContent=me.project; document.body.insertBefore(s,list); }
   { const mb=await moneyEl(me,sum); if(mb) document.body.insertBefore(mb,list); }
+  if(me&&me.id){ try{ const wk=await clientWeeks(me); if(wk) document.body.insertBefore(wk,list); }catch(e){} }
   if(!rows.length){ list.innerHTML='<div class="empty">مفيش بنود مسجلة لسه.</div>'; return; }
   rows.forEach(x=>{
     const d=document.createElement('div'); d.className='row';
@@ -592,6 +593,26 @@ async function renderWeekMedia(c,w,grid){
     grid.appendChild(t);
   });
 }
+/* client view: read-only weekly progress; hidden when the project has no weeks */
+async function clientWeeks(c){
+  let weeks=[];
+  try{ weeks=await jget('/rest/v1/client_weeks?select=id,week_start,week_end&client_id=eq.'+c.id+'&order=week_start.desc'); }
+  catch(e){ return null; }
+  if(!weeks||!weeks.length) return null;
+  const wrap=document.createElement('div');
+  const head=document.createElement('div'); head.className='secrow';
+  const t=document.createElement('div'); t.className='sectitle'; t.textContent='متابعة الأعمال الأسبوعية';
+  head.appendChild(t); wrap.appendChild(head);
+  weeks.forEach(w=>{
+    const box=document.createElement('div'); box.className='weekcard';
+    const grid=document.createElement('div'); grid.className='mediagrid';
+    box.innerHTML='<div class="wkhead">'+fmtDate(w.week_start)+' — '+fmtDate(w.week_end)+'</div>';
+    box.appendChild(grid); wrap.appendChild(box);
+    renderWeekMedia(c,w,grid);
+  });
+  return wrap;
+}
+
 function openAddWeek(c){
   const inp=document.createElement('input');
   inp.type='file'; inp.accept='image/*,video/*'; inp.multiple=true; inp.style.display='none';
