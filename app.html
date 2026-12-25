@@ -95,6 +95,9 @@ input[type=text],input[type=password],input[type=number],input[type=date]{width:
 .pthumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#eef2ef;flex:0 0 56px;border:1px solid var(--line)}
 .weekcard{margin:0 12px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .wkhead{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.cap{position:absolute;inset-inline:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:11px;line-height:1.3;padding:14px 6px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wabtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 12px;background:#0f3d2e;color:#fff;text-decoration:none;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px}
+.mview-cap{position:absolute;inset-inline:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-size:14px;line-height:1.5}
 .mbtn{display:block;width:calc(100% - 24px);margin:8px 12px 2px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--brand);font-weight:700;font-size:14px;font-family:inherit}
 .creds{background:#f4f7f5;border:1px dashed #c9d4cd;border-radius:12px;padding:12px;margin:6px 0 4px}
 .creds .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}
@@ -257,7 +260,7 @@ async function ownerHome(){
   const addFab=document.createElement('button'); addFab.className='fab'; addFab.textContent='أضف عميل'; addFab.onclick=openAddClient; document.body.appendChild(addFab);
   let clients=[], exps=[];
   try{
-    clients=await jget('/rest/v1/clients?select=id,name,project&order=name.asc');
+    clients=await jget('/rest/v1/clients?select=id,name,project,wa_group_url&order=name.asc');
     exps=await jget('/rest/v1/expenses?select=client_id,amount&limit=5000');
   }catch(e){ list.innerHTML='<div class="empty">مش قادر أجيب البيانات دلوقتي.</div>'; return; }
   const per={}; let gt=0;
@@ -298,7 +301,9 @@ async function ownerClient(c){
   $('ct').textContent=fmt(sum);
   { const mb=await moneyEl(c,sum); if(mb) document.body.insertBefore(mb,list);
     const eb=document.createElement('button'); eb.className='mbtn'; eb.textContent='تحديث العهدة';
-    eb.onclick=()=>openMoneyEdit(c); document.body.insertBefore(eb,list); }
+    eb.onclick=()=>openMoneyEdit(c); document.body.insertBefore(eb,list);
+    const wb=document.createElement('button'); wb.className='mbtn'; wb.textContent=(c.wa_group_url?'رابط جروب الواتس':'أضف رابط جروب الواتس');
+    wb.onclick=()=>openWaEdit(c); document.body.insertBefore(wb,list); }
   { const head=sectionHead('المدفوعات','أضف دفعة',()=>openAddPayment(c)); document.body.insertBefore(head,list);
     const host=document.createElement('div'); host.id='payments'; document.body.insertBefore(host,list); renderPayments(c); }
   { const head=sectionHead('متابعة الأعمال الأسبوعية','أضف أسبوع',()=>openAddWeek(c)); document.body.insertBefore(head,list);
@@ -327,7 +332,7 @@ async function clientHome(){
   try{
     const q=await Promise.all([
       jget('/rest/v1/client_expenses?select=description,amount,spent_on,created_at&order=created_at.desc&limit=2000'),
-      jget('/rest/v1/clients?select=id,name,project&id=eq.'+P.client_id)
+      jget('/rest/v1/clients?select=id,name,project,wa_group_url&id=eq.'+P.client_id)
     ]);
     rows=q[0]; me=(q[1]&&q[1][0])||null;
   }catch(e){ list.innerHTML='<div class="empty">مش قادر أجيب بيانات الحساب دلوقتي.</div>'; return; }
@@ -336,7 +341,9 @@ async function clientHome(){
   $('cc').textContent=(me?esc(me.name)+' · ':'')+rows.length+' بند';
   if(me&&me.project){ const s=document.createElement('div'); s.className='sec'; s.textContent=me.project; document.body.insertBefore(s,list); }
   { const mb=await moneyEl(me,sum); if(mb) document.body.insertBefore(mb,list); }
+  if(me&&me.wa_group_url){ document.body.insertBefore(waButton(me.wa_group_url),list); }
   if(me&&me.id){ try{ const wk=await clientWeeks(me); if(wk) document.body.insertBefore(wk,list); }catch(e){} }
+  if(me&&me.id){ const fab=document.createElement('button'); fab.className='fab'; fab.id='uploadFab'; fab.textContent='أضف صور'; fab.onclick=()=>openClientUpload(me); document.body.appendChild(fab); }
   if(!rows.length){ list.innerHTML='<div class="empty">مفيش بنود مسجلة لسه.</div>'; return; }
   rows.forEach(x=>{
     const d=document.createElement('div'); d.className='row';
@@ -344,7 +351,7 @@ async function clientHome(){
       <div class="meta">${esc(dateLabel(x))}</div></div><div class="amt">${fmt(x.amount)}</div>`;
     list.appendChild(d);
   });
-  const foot=document.createElement('div'); foot.className='sec'; foot.textContent='الحساب للعرض بس. لو في حاجة مش واضحة كلّم الإدارة.';
+  const foot=document.createElement('div'); foot.className='sec'; foot.textContent='الحساب للعرض بس. صور الشغل بتتضاف من زرار «أضف صور». لو في حاجة مش واضحة كلّم الإدارة.';
   document.body.appendChild(foot);
 }
 
@@ -391,13 +398,14 @@ function mediaPrefix(c){ return 'media/'+c.id+'/'; }
 function isVideoName(name,mt){ return /^video\//.test(mt||'')||/\.(mp4|mov|m4v|webm|3gp|avi)$/i.test(name||''); }
 
 
-function openMedia(u,vid){
+function openMedia(u,vid,cap){
   let v=document.getElementById('mview');
   if(!v){ v=document.createElement('div'); v.className='viewer'; v.id='mview';
     v.onclick=()=>{ v.classList.remove('open'); v.innerHTML=''; };
     document.body.appendChild(v); }
-  v.innerHTML=vid?('<video src="'+esc(u)+'" controls playsinline autoplay style="max-width:100%;max-height:100%"></video>')
+  const media=vid?('<video src="'+esc(u)+'" controls playsinline autoplay style="max-width:100%;max-height:100%"></video>')
                  :('<img src="'+esc(u)+'" alt="">');
+  v.innerHTML=media+(cap?('<div class="mview-cap">'+esc(cap)+'</div>'):'');
   v.classList.add('open');
 }
 function compressImage(f){
@@ -443,7 +451,7 @@ async function signPaths(paths){
   return out;
 }
 async function uploadFiles(files,prefix){
-  let done=0, failed=0, skipped=0;
+  let done=0, failed=0, skipped=0; const paths=[];
   for(let i=0;i<files.length;i++){
     const f=files[i];
     let blob=f, type=f.type||'', ext=(f.name.split('.').pop()||'').toLowerCase();
@@ -460,10 +468,10 @@ async function uploadFiles(files,prefix){
     const name=prefix+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
     try{
       const up=await api('/storage/v1/object/'+MEDIA_BUCKET+'/'+name,{method:'POST',headers:{'Content-Type':type},body:blob});
-      if(up.ok) done++; else failed++;
+      if(up.ok){ done++; paths.push(name); } else failed++;
     }catch(e){ failed++; }
   }
-  return {done:done,failed:failed,skipped:skipped};
+  return {done:done,failed:failed,skipped:skipped,paths:paths};
 }
 async function renderPayments(c){
   const host=document.getElementById('payments'); if(!host) return;
@@ -581,18 +589,104 @@ async function renderWeekMedia(c,w,grid){
   const prefix='media/'+c.id+'/week/'+w.id+'/';
   const items=await listPrefix(prefix);
   if(!items.length){ grid.innerHTML='<div class="hint">مفيش صور في الأسبوع ده.</div>'; return; }
+  let caps={};
+  try{ const cr=await jget('/rest/v1/client_week_media?select=path,caption&week_id=eq.'+w.id);
+       (cr||[]).forEach(x=>{ if(x&&x.caption) caps[x.path]=x.caption; }); }catch(e){}
   const urls=await signPaths(items.map(i=>prefix+i.name));
   grid.innerHTML='';
   items.forEach(it=>{
     const u=urls[prefix+it.name];
+    const cap=caps[prefix+it.name]||'';
     const vid=isVideoName(it.name,(it.metadata&&it.metadata.mimetype)||'');
     const t=document.createElement('div'); t.className='mtile';
-    if(u&&!vid){ t.innerHTML='<img loading="lazy" src="'+esc(u)+'" alt="">'; }
+    if(u&&!vid){ t.innerHTML='<img loading="lazy" src="'+esc(u)+'" alt="">'+(cap?'<span class="cap">'+esc(cap)+'</span>':''); }
     else { t.innerHTML='<div class="ph">'+(vid?'▶':'📷')+'</div>'+(vid?'<span class="tag">فيديو</span>':''); }
-    if(u) t.onclick=()=>openMedia(u,vid);
+    if(u) t.onclick=()=>openMedia(u,vid,cap);
     grid.appendChild(t);
   });
 }
+/* client view: add photos to the current week of his own project */
+function askCaption(){
+  return new Promise(resolve=>{
+    const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
+    sheet.innerHTML=`<div class="card">
+      <h2>تعليق على الصور</h2>
+      <p class="hint">سطر قصير لو حابب، أو سيبها فاضية.</p>
+      <input id="capIn" type="text" maxlength="120" placeholder="مثال: تم تركيب السيراميك">
+      <div class="actions"><button class="cancel" id="capSkip">من غير تعليق</button><button class="save" id="capOk">تم</button></div>
+    </div>`;
+    document.body.appendChild(sheet);
+    const inp=sheet.querySelector('#capIn');
+    sheet.querySelector('#capSkip').onclick=()=>{ sheet.remove(); resolve(''); };
+    sheet.querySelector('#capOk').onclick=()=>{ const v=(inp.value||'').trim().slice(0,120); sheet.remove(); resolve(v); };
+    setTimeout(()=>{ try{ inp.focus(); }catch(e){} },60);
+  });
+}
+async function ensureWeek(c){
+  const ws=weekStartISO(), we=addDaysISO(ws,6);
+  try{ const rows=await jget('/rest/v1/client_weeks?select=id&client_id=eq.'+c.id+'&week_start=eq.'+ws); if(rows&&rows[0]) return rows[0].id; }catch(e){}
+  try{
+    const r=await api('/rest/v1/client_weeks',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},
+      body:JSON.stringify([{client_id:c.id,week_start:ws,week_end:we}])});
+    if(r.ok){ const j=await r.json(); return j&&j[0]&&j[0].id; }
+  }catch(e){}
+  return null;
+}
+function openClientUpload(c){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*'; inp.multiple=true; inp.style.display='none';
+  document.body.appendChild(inp);
+  inp.onchange=async()=>{
+    const files=Array.from(inp.files||[]); inp.remove();
+    if(!files.length) return;
+    const cap=await askCaption();
+    const wid=await ensureWeek(c);
+    if(!wid){ alert('ماعرفتش أفتح أسبوع جديد. جرّب تاني.'); return; }
+    const fab=document.getElementById('uploadFab');
+    if(fab){ fab.disabled=true; fab.textContent='بيرفع...'; }
+    const res=await uploadFiles(files,'media/'+c.id+'/week/'+wid+'/');
+    if(cap && res.paths && res.paths.length){
+      try{ await api('/rest/v1/client_week_media',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+        body:JSON.stringify(res.paths.map(pp=>({client_id:c.id,week_id:wid,path:pp,caption:cap})))}); }catch(e){}
+    }
+    if(fab){ fab.disabled=false; fab.textContent='أضف صور'; }
+    if(res.failed) alert('اترفع '+res.done+' صورة، و'+res.failed+' ما اترفعوش. جرّب تاني.');
+    await clientHome();
+  };
+  inp.click();
+}
+function waButton(url){
+  const a=document.createElement('a');
+  a.className='wabtn'; a.href=url; a.target='_blank'; a.rel='noopener noreferrer';
+  a.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.5-5.6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1l-.6.7c-.1.1-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.2-.2-.2-.4-.2h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.4-.8 2.2.2 1.4 1 2.7 2 3.7 1.1 1.1 2.4 1.9 3.9 2.1.8.1 1.6-.2 2.2-.8.2-.2.3-.4.3-.6v-.5c0-.1 0-.2-.1-.3z"/></svg><span>جروب الواتس</span>';
+  return a;
+}
+/* owner: set the WhatsApp group link for one client */
+function openWaEdit(c){
+  const sheet=document.createElement('div'); sheet.className='sheet open'; sheet.id='sheet';
+  sheet.innerHTML=`<div class="card">
+    <h2>رابط جروب الواتس</h2>
+    <p class="hint">من الواتس: افتح الجروب ← دعوة عبر رابط ← انسخ الرابط والصقه هنا. لو سيبته فاضي، الزرار مش هيظهر للعميل.</p>
+    <input id="waIn" type="url" inputmode="url" placeholder="https://chat.whatsapp.com/..." value="${esc(c.wa_group_url||'')}">
+    <div class="err" id="waErr"></div>
+    <div class="actions"><button class="cancel" id="waCancel">إلغاء</button><button class="save" id="waSave">حفظ</button></div>
+  </div>`;
+  document.body.appendChild(sheet);
+  const inp=sheet.querySelector('#waIn'), err=sheet.querySelector('#waErr'), btn=sheet.querySelector('#waSave');
+  sheet.querySelector('#waCancel').onclick=()=>sheet.remove();
+  btn.onclick=async()=>{
+    let v=(inp.value||'').trim();
+    if(v && !/^https?:\/\//i.test(v)) v='https://'+v;
+    if(v && !/^https?:\/\/(chat\.)?whatsapp\.com\/|^https?:\/\/wa\.me\//i.test(v)){ err.textContent='ده مش رابط جروب واتساب'; return; }
+    btn.disabled=true; btn.textContent='بيحفظ...'; err.textContent='';
+    try{
+      const r=await api('/rest/v1/clients?id=eq.'+c.id,{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({wa_group_url:(v||null)})});
+      if(!r.ok){ err.textContent='ماعرفتش أحفظ. جرّب تاني.'; btn.disabled=false; btn.textContent='حفظ'; return; }
+    }catch(e){ err.textContent='ماعرفتش أحفظ. جرّب تاني.'; btn.disabled=false; btn.textContent='حفظ'; return; }
+    sheet.remove(); c.wa_group_url=v||null; await ownerClient(c);
+  };
+}
+
 /* client view: read-only weekly progress; hidden when the project has no weeks */
 async function clientWeeks(c){
   let weeks=[];
